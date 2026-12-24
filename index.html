@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redeem Code Request — Custom Order Form</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tab-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Interactive Redeem Amount Slider */
+    input[type="range"].amount-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].amount-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #4f46e5;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    input[type="range"].amount-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 3px 12px rgba(79, 70, 229, 0.45);
+    }
+    input[type="range"].amount-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #4f46e5;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    /* Live Voucher Card Preview */
+    .voucher-card {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 48%, #7c3aed 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .voucher-card::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -18%;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .voucher-card::after {
+      content: "";
+      position: absolute;
+      bottom: -55%;
+      left: -12%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(56,189,248,0) 70%);
+      pointer-events: none;
+    }
+    .voucher-tier-silver {
+      background: linear-gradient(135deg, #334155 0%, #475569 50%, #64748b 100%);
+    }
+    .voucher-tier-indigo {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 100%);
+    }
+    .voucher-tier-emerald {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 52%, #0d9488 100%);
+    }
+    .voucher-tier-gold {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 45%, #d97706 100%);
+    }
+    .amount-chip {
+      transition: all 0.14s ease;
+    }
+    .amount-chip:active {
+      transform: scale(0.96);
+    }
+    .amount-bump {
+      animation: amountBump 0.22s ease-out;
+    }
+    @keyframes amountBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="gift" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-900 text-sm sm:text-base leading-tight truncate">CodeDesk</div>
+            <div id="brand-subtitle" class="text-xs text-slate-500 hidden sm:block leading-tight">Redeem Code Request</div>
+          </div>
+        </div>
+
+        <!-- Visitor Actions: Become a Buyer + Small Admin Access Button -->
+        <div id="visitor-header-actions" class="flex items-center gap-2">
+          <button type="button" id="open-buyer-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition whitespace-nowrap">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span>Become a Buyer</span>
+          </button>
+          <button type="button" id="open-admin-login-btn"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-xs font-medium text-slate-500 hover:text-slate-800 transition"
+            title="Admin access">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Admin</span>
+          </button>
+        </div>
+
+        <!-- Admin Navigation (Hidden until unlocked) -->
+        <div id="admin-header-nav" class="hidden items-center gap-2">
+          <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar" aria-label="Admin">
+            <button type="button" data-tab="responses" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap">
+              <i data-lucide="database" class="w-4 h-4"></i>
+              <span>Requests</span>
+              <span id="nav-count-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-100 text-indigo-700 leading-none">0</span>
+            </button>
+            <button type="button" data-tab="buyers" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>Buyers</span>
+              <span id="nav-buyers-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700 leading-none">0</span>
+            </button>
+            <button type="button" data-tab="settings" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Settings</span>
+            </button>
+          </nav>
+          <button type="button" id="exit-admin-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition whitespace-nowrap"
+            title="Lock admin panel and return to form">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Exit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Storage Warning (Admin only) -->
+    <div id="storage-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-start gap-2.5">
+      <i data-lucide="alert-triangle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+      <span>Browser persistent storage is unavailable in this session. Requests are stored in memory while this tab stays open—export CSV or JSON to keep a permanent copy.</span>
+    </div>
+
+    <!-- ==================== TAB 1: VISITOR FORM ==================== -->
+    <section id="view-form" class="fade-in">
+      <div class="max-w-2xl mx-auto">
+        <!-- Form Card -->
+        <div id="form-card" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="h-1.5 bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500"></div>
+          <div class="p-6 sm:p-8">
+            <div class="mb-6">
+              <h1 id="display-form-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Request a Redeem Code</h1>
+              <p id="display-form-desc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Enter your contact details, pick your redeem code amount, and set your deadline.</p>
+            </div>
+
+            <form id="submission-form" novalidate class="space-y-6">
+              <!-- Full Name & Phone Number -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="input-name" class="block text-sm font-medium text-slate-800 mb-1.5">
+                    Full Name <span class="text-rose-500">*</span>
+                  </label>
+                  <input id="input-name" type="text" placeholder="e.g. Aarav Sharma" autocomplete="name"
+                    class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+                  <p id="error-name" class="hidden text-xs text-rose-600 mt-1"></p>
+                </div>
+                <div>
+                  <label for="input-phone" class="block text-sm font-medium text-slate-800 mb-1.5">
+                    Phone Number <span class="text-rose-500">*</span>
+                  </label>
+                  <input id="input-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel"
+                    class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+                  <p id="error-phone" class="hidden text-xs text-rose-600 mt-1"></p>
+                </div>
+              </div>
+
+              <!-- Interactive Redeem Code Amount Section -->
+              <div class="rounded-2xl border border-indigo-100 bg-gradient-to-b from-indigo-50/60 to-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="input-amount" class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span>Redeem Code Amount <span class="text-rose-500">*</span></span>
+                  </label>
+                  <span id="amount-tier-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700">Popular</span>
+                </div>
+
+                <!-- Live Voucher Card Preview -->
+                <div id="voucher-preview" class="voucher-card voucher-tier-indigo rounded-2xl p-5 text-white shadow-lg transition-all duration-300">
+                  <div class="relative z-10 flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-[0.18em] text-white/75 font-semibold">Custom Redeem Code</div>
+                      <div id="preview-amount" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">₹500</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
+                      <i data-lucide="ticket" class="w-5 h-5 text-white"></i>
+                    </div>
+                  </div>
+                  <div class="relative z-10 mt-5 pt-3 border-t border-white/20 flex items-center justify-between gap-3 text-xs text-white/85">
+                    <div class="min-w-0">
+                      <span class="text-white/60 block text-[10px] uppercase tracking-wider">For</span>
+                      <span id="preview-name" class="font-semibold truncate block">Your Name</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="text-white/60 block text-[10px] uppercase tracking-wider">Deadline</span>
+                      <span id="preview-deadline" class="font-semibold">Not set</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Custom Amount Input + Stepper -->
+                <div class="flex items-center gap-2">
+                  <button type="button" id="amount-minus-btn" aria-label="Decrease amount"
+                    class="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-bold text-lg flex items-center justify-center shadow-xs transition shrink-0">
+                    −
+                  </button>
+                  <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-base">₹</span>
+                    <input id="input-amount" type="number" min="10" max="10000" step="10" value="500" inputmode="numeric"
+                      class="field-input w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-lg font-bold text-slate-900 text-center" />
+                  </div>
+                  <button type="button" id="amount-plus-btn" aria-label="Increase amount"
+                    class="w-11 h-11 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-bold text-lg flex items-center justify-center shadow-xs transition shrink-0">
+                    +
+                  </button>
+                </div>
+
+                <!-- Interactive Range Slider -->
+                <div class="space-y-1.5 pt-0.5">
+                  <input id="amount-slider" type="range" min="10" max="10000" step="10" value="500" class="amount-slider" aria-label="Select redeem code amount" />
+                  <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                    <span>₹10</span>
+                    <span>₹2,500</span>
+                    <span>₹5,000</span>
+                    <span>₹7,500</span>
+                    <span>₹10,000</span>
+                  </div>
+                </div>
+
+                <!-- Quick Select Preset Chips -->
+                <div class="space-y-2">
+                  <div class="text-xs font-medium text-slate-500">Quick select</div>
+                  <div id="amount-chips" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <button type="button" data-amount="100" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹100</button>
+                    <button type="button" data-amount="250" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹250</button>
+                    <button type="button" data-amount="500" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹500</button>
+                    <button type="button" data-amount="1000" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹1,000</button>
+                    <button type="button" data-amount="2000" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹2,000</button>
+                    <button type="button" data-amount="5000" class="amount-chip py-2 px-2 rounded-xl border text-xs sm:text-sm font-semibold">₹5,000</button>
+                  </div>
+                </div>
+                <p id="error-amount" class="hidden text-xs text-rose-600"></p>
+              </div>
+
+              <!-- Deadline -->
+              <div class="space-y-2">
+                <label for="input-deadline" class="block text-sm font-medium text-slate-800">
+                  Deadline <span class="text-rose-500">*</span>
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  <input id="input-deadline" type="date"
+                    class="field-input flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900" />
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" data-days="0" class="deadline-chip px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Today</button>
+                    <button type="button" data-days="1" class="deadline-chip px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">Tomorrow</button>
+                    <button type="button" data-days="3" class="deadline-chip px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">In 3 Days</button>
+                    <button type="button" data-days="7" class="deadline-chip px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">In 1 Week</button>
+                  </div>
+                </div>
+                <!-- Conditional Time Picker when Deadline is Today -->
+                <div id="deadline-time-wrap" class="hidden mt-2.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 fade-in">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-deadline-time" class="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                      <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+                      <span>Fulfill before time (Today) <span class="text-rose-500">*</span></span>
+                    </label>
+                    <span class="text-[11px] text-amber-700">Required for same-day</span>
+                  </div>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <input id="input-deadline-time" type="time"
+                      class="field-input flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm text-slate-900" />
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button type="button" data-add-hours="1" class="time-preset-btn px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white hover:bg-amber-100/70 text-[11px] font-medium text-amber-900 transition">+1 hr</button>
+                      <button type="button" data-add-hours="2" class="time-preset-btn px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white hover:bg-amber-100/70 text-[11px] font-medium text-amber-900 transition">+2 hrs</button>
+                      <button type="button" data-add-hours="4" class="time-preset-btn px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white hover:bg-amber-100/70 text-[11px] font-medium text-amber-900 transition">+4 hrs</button>
+                    </div>
+                  </div>
+                  <p id="error-deadline-time" class="hidden text-xs text-rose-600"></p>
+                </div>
+                <p id="error-deadline" class="hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Extra Details -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="input-details" class="block text-sm font-medium text-slate-800">
+                    Extra Details <span class="text-xs font-normal text-slate-400">(optional)</span>
+                  </label>
+                  <span id="char-count" class="text-xs text-slate-400">0 / 1000</span>
+                </div>
+                <textarea id="input-details" rows="3" maxlength="1000" placeholder="Platform preference (e.g. Google Play, Amazon), code quantity, or special instructions..."
+                  class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 resize-y"></textarea>
+                <p id="error-details" class="hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <!-- Submit Actions -->
+              <div class="pt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100">
+                <button type="button" id="reset-form-btn"
+                  class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                  Reset Fields
+                </button>
+                <button type="submit" id="submit-btn"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span id="submit-btn-label">Submit Request · ₹500</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Submission Confirmation Card -->
+        <div id="success-card" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden fade-in">
+          <div class="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+          <div class="p-6 sm:p-8 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Request Submitted</h2>
+            <p class="text-sm text-slate-600 mt-1.5 max-w-md mx-auto">Thank you! Your redeem code request has been recorded with a unique reference ID.</p>
+
+            <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left max-w-md mx-auto space-y-2.5 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Reference ID</span>
+                <div class="flex items-center gap-1.5">
+                  <code id="receipt-id" class="font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md text-xs"></code>
+                  <button type="button" id="copy-receipt-id-btn" class="p-1 text-slate-400 hover:text-indigo-600 rounded-md hover:bg-slate-200/60" title="Copy ID">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Full Name</span>
+                <span id="receipt-name" class="font-medium text-slate-900 truncate"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Phone</span>
+                <span id="receipt-phone" class="font-medium text-slate-900"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Amount</span>
+                <span id="receipt-amount" class="font-bold text-indigo-700"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Deadline</span>
+                <span id="receipt-deadline" class="font-medium text-slate-900"></span>
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-center">
+              <button type="button" id="submit-another-btn"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Submit Another Request</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISITOR: BECOME A BUYER ==================== -->
+    <section id="view-buyer" class="hidden fade-in">
+      <div class="max-w-lg mx-auto">
+        <div id="buyer-form-card" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="h-1.5 bg-gradient-to-r from-indigo-600 via-violet-500 to-fuchsia-500"></div>
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start justify-between gap-3 mb-6">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Become a Buyer</h1>
+                <p class="text-sm text-slate-600 mt-1">Submit your details below to send a buyer request.</p>
+              </div>
+              <button type="button" id="back-to-form-from-buyer-btn"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-slate-600 shrink-0 transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Back</span>
+              </button>
+            </div>
+
+            <form id="buyer-request-form" novalidate class="space-y-4">
+              <div>
+                <label for="buyer-name" class="block text-sm font-medium text-slate-800 mb-1.5">
+                  Full Name <span class="text-rose-500">*</span>
+                </label>
+                <input id="buyer-name" type="text" placeholder="e.g. Aarav Sharma" autocomplete="name"
+                  class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+                <p id="error-buyer-name" class="hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <div>
+                <label for="buyer-phone" class="block text-sm font-medium text-slate-800 mb-1.5">
+                  Phone Number <span class="text-rose-500">*</span>
+                </label>
+                <input id="buyer-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel"
+                  class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+                <p id="error-buyer-phone" class="hidden text-xs text-rose-600 mt-1"></p>
+              </div>
+
+              <div>
+                <label for="buyer-details" class="block text-sm font-medium text-slate-800 mb-1.5">
+                  Details / Note <span class="text-xs font-normal text-slate-400">(optional)</span>
+                </label>
+                <textarea id="buyer-details" rows="3" maxlength="1000" placeholder="Add any details about your buyer request..."
+                  class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 resize-y"></textarea>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100">
+                <button type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Send Buyer Request</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Buyer Request Confirmation -->
+        <div id="buyer-success-card" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden fade-in">
+          <div class="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+          <div class="p-6 sm:p-8 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Buyer Request Sent</h2>
+            <p class="text-sm text-slate-600 mt-1.5 max-w-sm mx-auto">Your details have been received and sent for manual confirmation.</p>
+
+            <div class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-4 text-left max-w-sm mx-auto space-y-2 text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Request ID</span>
+                <code id="buyer-receipt-id" class="font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md text-xs"></code>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Full Name</span>
+                <span id="buyer-receipt-name" class="font-medium text-slate-900 truncate"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500">Phone</span>
+                <span id="buyer-receipt-phone" class="font-medium text-slate-900"></span>
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+              <button type="button" id="buyer-back-home-btn"
+                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                Back to Form
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN LOGIN PAGE ==================== -->
+    <section id="view-admin-login" class="hidden fade-in">
+      <div class="max-w-sm mx-auto pt-4 sm:pt-10">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="h-1.5 bg-gradient-to-r from-slate-700 to-indigo-600"></div>
+          <div class="p-6 sm:p-8">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900 text-center">Admin Access</h1>
+            <p class="text-sm text-slate-500 text-center mt-1">Enter the password to manage redeem code requests and settings.</p>
+
+            <form id="admin-login-form" class="mt-6 space-y-4" novalidate>
+              <div>
+                <label for="admin-password-input" class="block text-sm font-medium text-slate-800 mb-1.5">Password</label>
+                <div class="relative">
+                  <input id="admin-password-input" type="password" placeholder="Enter password" autocomplete="current-password"
+                    class="field-input w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+                  <button type="button" id="toggle-password-visibility"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-md"
+                    aria-label="Toggle password visibility">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p id="admin-login-error" class="hidden text-xs text-rose-600 mt-1.5"></p>
+              </div>
+
+              <button type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="unlock" class="w-4 h-4"></i>
+                <span>Unlock Admin Panel</span>
+              </button>
+            </form>
+
+            <div class="mt-4 text-center">
+              <button type="button" id="back-to-form-from-login-btn"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Back to Form</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN: STORED REQUESTS ==================== -->
+    <section id="view-responses" class="hidden fade-in space-y-5">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Total Requests</span>
+            <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i>
+          </div>
+          <div id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Pending</span>
+            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="kpi-pending" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Total Value</span>
+            <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <div id="kpi-value" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Avg. Code Value</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-sky-500"></i>
+          </div>
+          <div id="kpi-avg" class="text-2xl font-bold text-slate-900 mt-1.5">—</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Search by name, phone, ID, or details..."
+              class="field-input w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-2">
+            <select id="filter-status" class="field-input px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-700 flex-1 sm:flex-none">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <select id="sort-select" class="field-input px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-700 flex-1 sm:flex-none">
+              <option value="newest">Newest First</option>
+              <option value="deadline">Earliest Deadline</option>
+              <option value="amount_desc">Highest Amount</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <span id="filtered-count-label" class="text-xs text-slate-500">Showing 0 requests</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="export-csv-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Export CSV</span>
+            </button>
+            <button type="button" id="export-json-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="file-json" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Export JSON</span>
+            </button>
+            <button type="button" id="clear-all-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Clear All</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="inbox" class="w-6 h-6"></i>
+        </div>
+        <h3 id="empty-title" class="text-base font-semibold text-slate-900">No requests stored yet</h3>
+        <p id="empty-desc" class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Requests submitted through the form appear here automatically, or load sample entries to test search and exports.</p>
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" id="empty-go-form-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Go to Form</span>
+          </button>
+          <button type="button" id="load-samples-btn"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span>Load 3 Sample Requests</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table (Desktop) -->
+      <div id="responses-table-wrap" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Name &amp; Contact</th>
+                <th class="py-3 px-4">Amount</th>
+                <th class="py-3 px-4">Deadline</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Submitted</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="responses-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cards (Mobile) -->
+      <div id="responses-cards" class="hidden space-y-3"></div>
+    </section>
+
+    <!-- ==================== ADMIN: BUYER REQUESTS ==================== -->
+    <section id="view-buyers" class="hidden fade-in space-y-5">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Total Buyers</div>
+          <div id="kpi-buyers-total" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Pending</div>
+          <div id="kpi-buyers-pending" class="text-2xl font-bold text-amber-600 mt-1.5">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Approved</div>
+          <div id="kpi-buyers-approved" class="text-2xl font-bold text-emerald-600 mt-1.5">0</div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span id="buyers-count-label" class="text-xs text-slate-500">Showing 0 buyer requests</span>
+        <button type="button" id="export-buyers-csv-btn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Export CSV</span>
+        </button>
+      </div>
+
+      <div id="buyers-empty-state" class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900">No buyer requests yet</h3>
+        <p class="text-sm text-slate-500 mt-1">Requests submitted from the Become a Buyer section will appear here.</p>
+      </div>
+
+      <div id="buyers-list" class="hidden space-y-3"></div>
+    </section>
+
+    <!-- ==================== ADMIN: SETTINGS ==================== -->
+    <section id="view-settings" class="hidden fade-in">
+      <div class="max-w-2xl mx-auto space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Customize Form Header</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Changes save automatically and update the visitor form immediately.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="setting-title" class="block text-sm font-medium text-slate-800 mb-1.5">Form Title</label>
+              <input id="setting-title" type="text"
+                class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900" />
+            </div>
+            <div>
+              <label for="setting-desc" class="block text-sm font-medium text-slate-800 mb-1.5">Form Description</label>
+              <textarea id="setting-desc" rows="2"
+                class="field-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex justify-end">
+            <button type="button" id="reset-settings-btn"
+              class="text-xs font-medium text-slate-500 hover:text-slate-800 transition">
+              Restore default header
+            </button>
+          </div>
+        </div>
+
+        <!-- Storage Diagnostics -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Automated Storage Status</h2>
+            <span id="storage-mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">localStorage Active</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Every submitted redeem code request is automatically saved locally in this browser. Use <strong>Export CSV</strong> or <strong>Export JSON</strong> in the Requests tab to back up or share records.
+          </p>
+          <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+            <span>Current storage footprint</span>
+            <span id="storage-size-label" class="font-mono font-semibold text-slate-800">0 KB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Request Details</h3>
+          <code id="modal-id" class="text-xs font-mono text-indigo-600 font-semibold"></code>
+        </div>
+        <button type="button" id="close-detail-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 space-y-4 text-sm max-h-[65vh] overflow-y-auto"></div>
+      <div class="flex items-center justify-between gap-2 px-6 py-3.5 bg-slate-50 border-t border-slate-200">
+        <button type="button" id="modal-delete-btn"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-100 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Delete</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="modal-copy-json-btn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy JSON</span>
+          </button>
+          <button type="button" id="modal-done-btn"
+            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white transition">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-sm w-full p-6 fade-in">
+      <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Clear all stored requests?</h3>
+      <p class="text-sm text-slate-600 mt-1">This will permanently remove all <span id="confirm-count" class="font-semibold"></span> saved requests from local storage. Consider exporting a backup first.</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" id="cancel-clear-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700">
+          Cancel
+        </button>
+        <button type="button" id="confirm-clear-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white">
+          Yes, Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-2 sm:px-0"></div>
+
+  <script>
+    (() => {
+      const ADMIN_PASSWORD = '49176';
+      const MIN_AMOUNT = 10;
+      const MAX_AMOUNT = 10000;
+      const DEFAULT_AMOUNT = 500;
+
+      const STORAGE_KEYS = {
+        responses: 'codedesk_requests_v1',
+        buyers: 'codedesk_buyers_v1',
+        buyerCounter: 'codedesk_buyer_counter_v1',
+        settings: 'codedesk_settings_v1',
+        counter: 'codedesk_counter_v1'
+      };
+
+      const DEFAULT_SETTINGS = {
+        title: 'Request a Redeem Code',
+        description: 'Enter your contact details, pick your redeem code amount, and set your deadline.'
+      };
+
+      const STATUS_STYLES = {
+        Pending: 'bg-amber-50 text-amber-700 border-amber-200',
+        'In Progress': 'bg-sky-50 text-sky-700 border-sky-200',
+        Delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+
+      const BUYER_STATUS_STYLES = {
+        Pending: 'bg-amber-50 text-amber-700 border-amber-200',
+        Approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Rejected: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      // Safe localStorage helper with in-memory fallback
+      const memoryFallback = {};
+      let storageAvailable = true;
+
+      function storageGet(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          storageAvailable = false;
+          return key in memoryFallback ? memoryFallback[key] : fallback;
+        }
+      }
+
+      function storageSet(key, value) {
+        memoryFallback[key] = value;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          storageAvailable = false;
+          return false;
+        }
+      }
+
+      function storageSizeBytes() {
+        try {
+          let total = 0;
+          Object.values(STORAGE_KEYS).forEach((k) => {
+            const v = window.localStorage.getItem(k);
+            if (v) total += v.length * 2;
+          });
+          return total;
+        } catch {
+          return JSON.stringify(responses).length * 2 + JSON.stringify(settings).length * 2;
+        }
+      }
+
+      // State
+      let settings = Object.assign({}, DEFAULT_SETTINGS, storageGet(STORAGE_KEYS.settings, {}));
+      let responses = storageGet(STORAGE_KEYS.responses, []);
+      if (!Array.isArray(responses)) responses = [];
+      let counter = Number(storageGet(STORAGE_KEYS.counter, responses.length));
+      if (!Number.isFinite(counter) || counter < responses.length) counter = responses.length;
+      let buyers = storageGet(STORAGE_KEYS.buyers, []);
+      if (!Array.isArray(buyers)) buyers = [];
+      let buyerCounter = Number(storageGet(STORAGE_KEYS.buyerCounter, buyers.length));
+      if (!Number.isFinite(buyerCounter) || buyerCounter < buyers.length) buyerCounter = buyers.length;
+
+      let activeTab = 'form';
+      let isAdminAuthenticated = false;
+      let lastSubmittedId = null;
+      let activeModalId = null;
+      let currentAmount = DEFAULT_AMOUNT;
+
+      // Utility helpers
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        return '₹' + n.toLocaleString('en-IN');
+      }
+
+      function formatDateTime(iso) {
+        try {
+          return new Date(iso).toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return iso;
+        }
+      }
+
+      function formatDateOnly(dateStr) {
+        if (!dateStr) return 'Not set';
+        try {
+          const [y, m, d] = dateStr.split('-').map(Number);
+          const dt = new Date(y, m - 1, d);
+          return dt.toLocaleDateString(undefined, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+        } catch {
+          return dateStr;
+        }
+      }
+
+      function formatTime12(timeStr) {
+        if (!timeStr) return '';
+        const parts = timeStr.split(':').map(Number);
+        if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return timeStr;
+        const h = parts[0];
+        const m = String(parts[1]).padStart(2, '0');
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}:${m} ${period}`;
+      }
+
+      function formatDeadlineDisplay(dateStr, timeStr) {
+        if (!dateStr) return 'Not set';
+        const base = formatDateOnly(dateStr);
+        return timeStr ? `${base} · before ${formatTime12(timeStr)}` : base;
+      }
+
+      function isDeadlineToday(dateStr) {
+        return Boolean(dateStr) && dateStr === getISODateOffset(0);
+      }
+
+      function getCurrentHHMM(addMinutes = 0) {
+        const d = new Date(Date.now() + addMinutes * 60 * 1000);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function getISODateOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function generateId() {
+        counter += 1;
+        storageSet(STORAGE_KEYS.counter, counter);
+        const year = new Date().getFullYear();
+        return `RC-${year}-${String(counter).padStart(4, '0')}`;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-slate-900 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-indigo-600 text-white'
+        };
+        el.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${colors[type] || colors.success}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      function copyText(text, label = 'Copied to clipboard') {
+        const done = () => showToast(label, 'info');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          cb();
+        } catch {
+          showToast('Could not copy text', 'error');
+        }
+        ta.remove();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Interactive Amount UI updater
+      function getTierMeta(val) {
+        if (val >= 5000) return { label: 'Premium', cls: 'voucher-tier-gold', badge: 'bg-amber-100 text-amber-800', accent: '#d97706' };
+        if (val >= 1500) return { label: 'High Value', cls: 'voucher-tier-emerald', badge: 'bg-emerald-100 text-emerald-800', accent: '#059669' };
+        if (val >= 400) return { label: 'Popular', cls: 'voucher-tier-indigo', badge: 'bg-indigo-100 text-indigo-700', accent: '#4f46e5' };
+        return { label: 'Starter', cls: 'voucher-tier-silver', badge: 'bg-slate-200 text-slate-700', accent: '#475569' };
+      }
+
+      function updateAmountUI(val, source = '') {
+        let num = Number(val);
+        if (!Number.isFinite(num)) num = 0;
+        const clampedForSlider = Math.max(MIN_AMOUNT, Math.min(MAX_AMOUNT, num));
+        currentAmount = num;
+
+        const input = document.getElementById('input-amount');
+        const slider = document.getElementById('amount-slider');
+        const previewAmount = document.getElementById('preview-amount');
+        const previewCard = document.getElementById('voucher-preview');
+        const tierBadge = document.getElementById('amount-tier-badge');
+        const submitLabel = document.getElementById('submit-btn-label');
+
+        if (source !== 'input') input.value = num > 0 ? Math.round(num) : '';
+        slider.value = clampedForSlider;
+
+        const tier = getTierMeta(num);
+        const pct = ((clampedForSlider - MIN_AMOUNT) / (MAX_AMOUNT - MIN_AMOUNT)) * 100;
+        slider.style.background = `linear-gradient(to right, ${tier.accent} 0%, ${tier.accent} ${pct}%, #e2e8f0 ${pct}%, #e2e8f0 100%)`;
+
+        previewCard.className = `voucher-card ${tier.cls} rounded-2xl p-5 text-white shadow-lg transition-all duration-300`;
+        tierBadge.textContent = tier.label;
+        tierBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${tier.badge}`;
+
+        const formatted = num > 0 ? formatINR(Math.round(num)) : '₹0';
+        previewAmount.textContent = formatted;
+        previewAmount.classList.remove('amount-bump');
+        void previewAmount.offsetWidth;
+        previewAmount.classList.add('amount-bump');
+
+        submitLabel.textContent = num > 0 ? `Submit Request · ${formatted}` : 'Submit Request';
+
+        document.querySelectorAll('#amount-chips .amount-chip').forEach((chip) => {
+          const chipVal = Number(chip.dataset.amount);
+          const active = Math.round(num) === chipVal;
+          chip.className = active
+            ? 'amount-chip py-2 px-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-sm text-xs sm:text-sm font-semibold'
+            : 'amount-chip py-2 px-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50 text-slate-700 text-xs sm:text-sm font-semibold';
+        });
+
+        setFieldError('amount', '');
+      }
+
+      function updateLivePreviewText() {
+        const nameVal = document.getElementById('input-name').value.trim();
+        const deadlineVal = document.getElementById('input-deadline').value;
+        const timeWrap = document.getElementById('deadline-time-wrap');
+        const timeInput = document.getElementById('input-deadline-time');
+        const todaySelected = isDeadlineToday(deadlineVal);
+
+        timeWrap.classList.toggle('hidden', !todaySelected);
+        if (!todaySelected) {
+          timeInput.value = '';
+          setFieldError('deadline-time', '');
+        }
+
+        const timeVal = todaySelected ? timeInput.value : '';
+        document.getElementById('preview-name').textContent = nameVal || 'Your Name';
+        document.getElementById('preview-deadline').textContent = deadlineVal
+          ? (timeVal ? `${formatDateOnly(deadlineVal)} · ${formatTime12(timeVal)}` : formatDateOnly(deadlineVal))
+          : 'Not set';
+
+        document.querySelectorAll('.deadline-chip').forEach((btn) => {
+          const targetDate = getISODateOffset(Number(btn.dataset.days));
+          const active = deadlineVal === targetDate;
+          btn.className = active
+            ? 'deadline-chip px-3 py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-xs font-semibold text-indigo-700 transition'
+            : 'deadline-chip px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition';
+        });
+      }
+
+      // Navigation / Tabs
+      function switchTab(tab) {
+        if ((tab === 'responses' || tab === 'buyers' || tab === 'settings') && !isAdminAuthenticated) {
+          tab = 'admin-login';
+        }
+        activeTab = tab;
+
+        ['form', 'buyer', 'admin-login', 'responses', 'buyers', 'settings'].forEach((t) => {
+          const section = document.getElementById(`view-${t}`);
+          if (section) section.classList.toggle('hidden', t !== tab);
+        });
+
+        const showAdminNav = isAdminAuthenticated && (tab === 'responses' || tab === 'buyers' || tab === 'settings');
+        const visitorHeader = document.getElementById('visitor-header-actions');
+        const adminHeader = document.getElementById('admin-header-nav');
+        const brandSubtitle = document.getElementById('brand-subtitle');
+
+        if (showAdminNav) {
+          visitorHeader.classList.add('hidden');
+          adminHeader.classList.remove('hidden');
+          adminHeader.classList.add('flex');
+          brandSubtitle.textContent = 'Admin Panel';
+        } else {
+          visitorHeader.classList.toggle('hidden', tab === 'admin-login');
+          adminHeader.classList.add('hidden');
+          adminHeader.classList.remove('flex');
+          brandSubtitle.textContent =
+            tab === 'admin-login' ? 'Admin Sign In' :
+            tab === 'buyer' ? 'Become a Buyer' : 'Redeem Code Request';
+        }
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isCurrent = btn.dataset.tab === tab;
+          btn.className = `tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap ${
+            isCurrent
+              ? 'bg-white text-indigo-700 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+
+        if (tab === 'responses') renderResponses();
+        if (tab === 'buyers') renderBuyers();
+        if (tab === 'settings') renderSettings();
+        if (tab === 'admin-login') {
+          const pwInput = document.getElementById('admin-password-input');
+          const errEl = document.getElementById('admin-login-error');
+          if (pwInput) {
+            pwInput.value = '';
+            pwInput.type = 'password';
+            setTimeout(() => pwInput.focus(), 50);
+          }
+          if (errEl) {
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+          }
+        }
+        refreshIcons();
+      }
+
+      function applySettingsToUI() {
+        document.getElementById('display-form-title').textContent = settings.title;
+        document.getElementById('display-form-desc').textContent = settings.description;
+      }
+
+      function updateStorageBadge() {
+        const badge = document.getElementById('storage-mode-badge');
+        const warning = document.getElementById('storage-warning');
+        if (storageAvailable) {
+          warning.classList.add('hidden');
+          badge.textContent = 'localStorage Active';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          warning.classList.toggle('hidden', !isAdminAuthenticated);
+          badge.textContent = 'In-Memory Session';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        }
+        const bytes = storageSizeBytes();
+        document.getElementById('storage-size-label').textContent = `${(bytes / 1024).toFixed(2)} KB`;
+        document.getElementById('nav-count-badge').textContent = responses.length;
+        const buyersBadge = document.getElementById('nav-buyers-badge');
+        if (buyersBadge) buyersBadge.textContent = buyers.length;
+      }
+
+      // Validation
+      function setFieldError(id, msg) {
+        const el = document.getElementById(`error-${id}`);
+        const input = document.getElementById(`input-${id}`);
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+          if (input) {
+            input.classList.add('border-rose-400');
+            input.classList.remove('border-slate-300');
+          }
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+          if (input) {
+            input.classList.remove('border-rose-400');
+            input.classList.add('border-slate-300');
+          }
+        }
+      }
+
+      function clearAllErrors() {
+        ['name', 'phone', 'amount', 'deadline', 'deadline-time', 'details'].forEach((k) => setFieldError(k, ''));
+      }
+
+      function validateForm() {
+        clearAllErrors();
+        const name = document.getElementById('input-name').value.trim();
+        const phone = document.getElementById('input-phone').value.trim();
+        const amount = Number(document.getElementById('input-amount').value);
+        const deadline = document.getElementById('input-deadline').value;
+        let valid = true;
+
+        if (name.length < 2) {
+          setFieldError('name', 'Please enter your full name (at least 2 characters).');
+          valid = false;
+        }
+        if (!/^[+\d\s().-]{7,20}$/.test(phone)) {
+          setFieldError('phone', 'Please enter a valid contact phone number.');
+          valid = false;
+        }
+        if (!Number.isFinite(amount) || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
+          setFieldError('amount', `Please enter an amount between ${formatINR(MIN_AMOUNT)} and ${formatINR(MAX_AMOUNT)}.`);
+          valid = false;
+        }
+        if (!deadline) {
+          setFieldError('deadline', 'Please select a deadline date.');
+          valid = false;
+        } else if (isDeadlineToday(deadline)) {
+          const deadlineTime = document.getElementById('input-deadline-time').value;
+          if (!deadlineTime) {
+            setFieldError('deadline-time', 'Please enter the time before which this request must be fulfilled today.');
+            valid = false;
+          } else {
+            const [hh, mm] = deadlineTime.split(':').map(Number);
+            const selectedDt = new Date();
+            selectedDt.setHours(hh, mm, 0, 0);
+            if (selectedDt.getTime() <= Date.now()) {
+              setFieldError('deadline-time', 'Please choose a time later than the current time.');
+              valid = false;
+            }
+          }
+        }
+        return valid;
+      }
+
+      function resetFormFields() {
+        document.getElementById('submission-form').reset();
+        updateAmountUI(DEFAULT_AMOUNT);
+        document.getElementById('input-deadline').value = getISODateOffset(1);
+        document.getElementById('char-count').textContent = '0 / 1000';
+        clearAllErrors();
+        updateLivePreviewText();
+      }
+
+      // Form Submission
+      document.getElementById('submission-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateForm()) {
+          showToast('Please fix the highlighted fields', 'error');
+          return;
+        }
+
+        const deadlineVal = document.getElementById('input-deadline').value;
+        const record = {
+          id: generateId(),
+          name: document.getElementById('input-name').value.trim(),
+          phone: document.getElementById('input-phone').value.trim(),
+          amount: Math.round(Number(document.getElementById('input-amount').value)),
+          deadline: deadlineVal,
+          deadlineTime: isDeadlineToday(deadlineVal) ? document.getElementById('input-deadline-time').value : '',
+          details: document.getElementById('input-details').value.trim(),
+          status: 'Pending',
+          submittedAt: new Date().toISOString()
+        };
+
+        responses.unshift(record);
+        storageSet(STORAGE_KEYS.responses, responses);
+        lastSubmittedId = record.id;
+        updateStorageBadge();
+
+        // Populate receipt card
+        document.getElementById('receipt-id').textContent = record.id;
+        document.getElementById('receipt-name').textContent = record.name;
+        document.getElementById('receipt-phone').textContent = record.phone;
+        document.getElementById('receipt-amount').textContent = formatINR(record.amount);
+        document.getElementById('receipt-deadline').textContent = formatDeadlineDisplay(record.deadline, record.deadlineTime);
+
+        document.getElementById('form-card').classList.add('hidden');
+        document.getElementById('success-card').classList.remove('hidden');
+        resetFormFields();
+        showToast(`Request submitted (${record.id})`);
+        refreshIcons();
+      });
+
+      // Responses filtering & rendering
+      function getFilteredResponses() {
+        const q = document.getElementById('search-input').value.trim().toLowerCase();
+        const st = document.getElementById('filter-status').value;
+        const sortBy = document.getElementById('sort-select').value;
+
+        let list = responses.filter((r) => {
+          if (st && r.status !== st) return false;
+          if (q) {
+            const hay = `${r.id} ${r.name} ${r.phone} ${r.amount} ${r.deadline} ${r.details || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (sortBy === 'deadline') {
+            const ka = `${a.deadline || ''} ${a.deadlineTime || '23:59'}`;
+            const kb = `${b.deadline || ''} ${b.deadlineTime || '23:59'}`;
+            return ka.localeCompare(kb);
+          }
+          if (sortBy === 'amount_desc') {
+            return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          }
+          return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
+        });
+
+        return list;
+      }
+
+      function renderResponses() {
+        updateStorageBadge();
+
+        const total = responses.length;
+        const pendingCount = responses.filter((r) => r.status === 'Pending').length;
+        const totalValue = responses.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        const avgValue = total > 0 ? formatINR(Math.round(totalValue / total)) : '—';
+
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-pending').textContent = pendingCount;
+        document.getElementById('kpi-value').textContent = formatINR(totalValue);
+        document.getElementById('kpi-avg').textContent = avgValue;
+
+        const filtered = getFilteredResponses();
+        document.getElementById('filtered-count-label').textContent =
+          `Showing ${filtered.length} of ${total} ${total === 1 ? 'request' : 'requests'}`;
+
+        const emptyState = document.getElementById('empty-state');
+        const tableWrap = document.getElementById('responses-table-wrap');
+        const cardsWrap = document.getElementById('responses-cards');
+        const loadSamplesBtn = document.getElementById('load-samples-btn');
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          tableWrap.classList.add('hidden');
+          cardsWrap.classList.add('hidden');
+          if (total === 0) {
+            document.getElementById('empty-title').textContent = 'No requests stored yet';
+            document.getElementById('empty-desc').textContent =
+              'Requests submitted through the form appear here automatically, or load sample entries to test search and exports.';
+            loadSamplesBtn.classList.remove('hidden');
+          } else {
+            document.getElementById('empty-title').textContent = 'No matching requests';
+            document.getElementById('empty-desc').textContent =
+              'Try adjusting your search query or clearing the status filter.';
+            loadSamplesBtn.classList.add('hidden');
+          }
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tableWrap.className = 'hidden md:block bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden';
+        cardsWrap.className = 'block md:hidden space-y-3';
+
+        const tbody = document.getElementById('responses-tbody');
+        tbody.innerHTML = filtered.map((r) => {
+          const statusCls = STATUS_STYLES[r.status] || STATUS_STYLES.Pending;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 font-mono text-xs font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.id)}</td>
+              <td class="py-3 px-4 min-w-[170px]">
+                <div class="font-medium text-slate-900 truncate max-w-[200px]">${escapeHtml(r.name)}</div>
+                <div class="text-xs text-slate-500 truncate max-w-[200px]">${escapeHtml(r.phone)}</div>
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap font-bold text-slate-900">${escapeHtml(formatINR(r.amount))}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${escapeHtml(formatDeadlineDisplay(r.deadline, r.deadlineTime))}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <select data-status-id="${escapeHtml(r.id)}" class="status-select text-xs font-medium px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${statusCls}">
+                  <option value="Pending" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="In Progress" ${r.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Delivered" ${r.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                </select>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(formatDateTime(r.submittedAt))}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-view-id="${escapeHtml(r.id)}" class="view-row-btn p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition" title="View details">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-delete-id="${escapeHtml(r.id)}" class="delete-row-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        cardsWrap.innerHTML = filtered.map((r) => {
+          const statusCls = STATUS_STYLES[r.status] || STATUS_STYLES.Pending;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${escapeHtml(r.id)}</span>
+                    <span class="text-xs font-bold text-slate-900">${escapeHtml(formatINR(r.amount))}</span>
+                  </div>
+                  <div class="font-semibold text-slate-900 mt-1 truncate">${escapeHtml(r.name)}</div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(r.phone)}</div>
+                </div>
+                <select data-status-id="${escapeHtml(r.id)}" class="status-select text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${statusCls}">
+                  <option value="Pending" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="In Progress" ${r.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="Delivered" ${r.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                </select>
+              </div>
+              ${r.details ? `<p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(r.details)}</p>` : ''}
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <span class="text-[11px] text-slate-500">Deadline: <strong class="text-slate-700">${escapeHtml(formatDeadlineDisplay(r.deadline, r.deadlineTime))}</strong></span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-view-id="${escapeHtml(r.id)}" class="view-row-btn px-2.5 py-1 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50">View</button>
+                  <button type="button" data-delete-id="${escapeHtml(r.id)}" class="delete-row-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.status-select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const id = e.target.dataset.statusId;
+            const item = responses.find((x) => x.id === id);
+            if (item) {
+              item.status = e.target.value;
+              storageSet(STORAGE_KEYS.responses, responses);
+              showToast(`${id} marked ${item.status}`, 'info');
+              renderResponses();
+            }
+          });
+        });
+
+        document.querySelectorAll('.view-row-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openDetailModal(btn.dataset.viewId));
+        });
+
+        document.querySelectorAll('.delete-row-btn').forEach((btn) => {
+          btn.addEventListener('click', () => deleteResponse(btn.dataset.deleteId));
+        });
+
+        refreshIcons();
+      }
+
+      function deleteResponse(id) {
+        responses = responses.filter((r) => r.id !== id);
+        storageSet(STORAGE_KEYS.responses, responses);
+        if (activeModalId === id) closeDetailModal();
+        showToast(`Deleted ${id}`, 'info');
+        renderResponses();
+      }
+
+      function openDetailModal(id) {
+        const r = responses.find((x) => x.id === id);
+        if (!r) return;
+        activeModalId = id;
+        document.getElementById('modal-id').textContent = r.id;
+        document.getElementById('modal-body').innerHTML = `
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-slate-400 font-medium uppercase tracking-wide">Full Name</div>
+              <div class="text-slate-900 font-semibold mt-0.5 text-sm">${escapeHtml(r.name)}</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-slate-400 font-medium uppercase tracking-wide">Status</div>
+              <div class="text-slate-900 font-semibold mt-0.5 text-sm">${escapeHtml(r.status)}</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-slate-400 font-medium uppercase tracking-wide">Phone Number</div>
+              <div class="text-slate-900 font-medium mt-0.5 text-sm">${escapeHtml(r.phone)}</div>
+            </div>
+            <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-100">
+              <div class="text-indigo-500 font-medium uppercase tracking-wide">Code Amount</div>
+              <div class="text-indigo-700 font-bold mt-0.5 text-base">${escapeHtml(formatINR(r.amount))}</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 col-span-2">
+              <div class="text-slate-400 font-medium uppercase tracking-wide">Deadline</div>
+              <div class="text-slate-900 font-semibold mt-0.5 text-sm">${escapeHtml(formatDeadlineDisplay(r.deadline, r.deadlineTime))}</div>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+            <div class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-1">Extra Details</div>
+            <div class="text-slate-800 whitespace-pre-wrap leading-relaxed">${r.details ? escapeHtml(r.details) : '<span class="text-slate-400">No extra details provided.</span>'}</div>
+          </div>
+          <div class="text-xs text-slate-500 text-right">Submitted: ${escapeHtml(formatDateTime(r.submittedAt))}</div>
+        `;
+        document.getElementById('detail-modal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function closeDetailModal() {
+        activeModalId = null;
+        document.getElementById('detail-modal').classList.add('hidden');
+      }
+
+      function renderSettings() {
+        document.getElementById('setting-title').value = settings.title;
+        document.getElementById('setting-desc').value = settings.description;
+        updateStorageBadge();
+        refreshIcons();
+      }
+
+      function saveSettings() {
+        storageSet(STORAGE_KEYS.settings, settings);
+        applySettingsToUI();
+        updateStorageBadge();
+      }
+
+      // Exports
+      function exportCSV() {
+        if (responses.length === 0) {
+          showToast('No requests to export', 'error');
+          return;
+        }
+        const headers = ['ID', 'Full Name', 'Phone', 'Amount (INR)', 'Deadline Date', 'Deadline Time', 'Extra Details', 'Status', 'Submitted At'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = responses.map((r) => [
+          r.id, r.name, r.phone, r.amount, r.deadline, r.deadlineTime ? formatTime12(r.deadlineTime) : '', r.details || '', r.status, r.submittedAt
+        ].map(csvEscape).join(','));
+        const csv = [headers.join(','), ...rows].join('\n');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadFile(`redeem-code-requests-${dateTag}.csv`, csv, 'text/csv;charset=utf-8;');
+        showToast('Exported CSV backup');
+      }
+
+      function exportJSON() {
+        if (responses.length === 0) {
+          showToast('No requests to export', 'error');
+          return;
+        }
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadFile(`redeem-code-requests-${dateTag}.json`, JSON.stringify(responses, null, 2), 'application/json');
+        showToast('Exported JSON backup');
+      }
+
+      // Sample entries (explicit admin button click only)
+      function loadSampleEntries() {
+        const now = Date.now();
+        const samples = [
+          {
+            id: generateId(),
+            name: 'Priya Nair',
+            phone: '+91 98260 11223',
+            amount: 1000,
+            deadline: getISODateOffset(1),
+            details: 'Google Play redeem code (single ₹1,000 voucher).',
+            status: 'Pending',
+            submittedAt: new Date(now - 90 * 60 * 1000).toISOString()
+          },
+          {
+            id: generateId(),
+            name: 'Rohan Verma',
+            phone: '+91 99812 33445',
+            amount: 500,
+            deadline: getISODateOffset(2),
+            details: 'Amazon Pay gift code preferred. Message on WhatsApp when ready.',
+            status: 'In Progress',
+            submittedAt: new Date(now - 18 * 60 * 60 * 1000).toISOString()
+          },
+          {
+            id: generateId(),
+            name: 'Ananya Joshi',
+            phone: '+91 91112 44556',
+            amount: 2000,
+            deadline: getISODateOffset(5),
+            details: 'Split into two ₹1,000 codes if possible.',
+            status: 'Delivered',
+            submittedAt: new Date(now - 3 * 24 * 60 * 60 * 1000).toISOString()
+          }
+        ];
+        responses = [...samples, ...responses];
+        storageSet(STORAGE_KEYS.responses, responses);
+        showToast('Loaded 3 sample requests', 'info');
+        renderResponses();
+      }
+
+      function generateBuyerId() {
+        buyerCounter += 1;
+        storageSet(STORAGE_KEYS.buyerCounter, buyerCounter);
+        const year = new Date().getFullYear();
+        return `BY-${year}-${String(buyerCounter).padStart(4, '0')}`;
+      }
+
+      function renderBuyers() {
+        updateStorageBadge();
+        const total = buyers.length;
+        const pending = buyers.filter((b) => b.status === 'Pending').length;
+        const approved = buyers.filter((b) => b.status === 'Approved').length;
+
+        document.getElementById('kpi-buyers-total').textContent = total;
+        document.getElementById('kpi-buyers-pending').textContent = pending;
+        document.getElementById('kpi-buyers-approved').textContent = approved;
+        document.getElementById('buyers-count-label').textContent =
+          `Showing ${total} buyer ${total === 1 ? 'request' : 'requests'}`;
+
+        const empty = document.getElementById('buyers-empty-state');
+        const listEl = document.getElementById('buyers-list');
+        if (total === 0) {
+          empty.classList.remove('hidden');
+          listEl.classList.add('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        listEl.classList.remove('hidden');
+
+        listEl.innerHTML = buyers.map((b) => {
+          const stCls = BUYER_STATUS_STYLES[b.status] || BUYER_STATUS_STYLES.Pending;
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">${escapeHtml(b.id)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(formatDateTime(b.submittedAt))}</span>
+                </div>
+                <div class="font-semibold text-slate-900">${escapeHtml(b.name)}</div>
+                <div class="text-xs text-slate-600">${escapeHtml(b.phone)}</div>
+                ${b.details ? `<p class="text-xs text-slate-500 pt-0.5">${escapeHtml(b.details)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <select data-buyer-status-id="${escapeHtml(b.id)}" class="buyer-status-select text-xs font-medium px-2.5 py-1.5 rounded-full border cursor-pointer focus:outline-none ${stCls}">
+                  <option value="Pending" ${b.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Approved" ${b.status === 'Approved' ? 'selected' : ''}>Approved</option>
+                  <option value="Rejected" ${b.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                </select>
+                <button type="button" data-delete-buyer-id="${escapeHtml(b.id)}" class="delete-buyer-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.buyer-status-select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const id = e.target.dataset.buyerStatusId;
+            const item = buyers.find((x) => x.id === id);
+            if (item) {
+              item.status = e.target.value;
+              storageSet(STORAGE_KEYS.buyers, buyers);
+              showToast(`${id} marked ${item.status}`, 'info');
+              renderBuyers();
+            }
+          });
+        });
+
+        document.querySelectorAll('.delete-buyer-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteBuyerId;
+            buyers = buyers.filter((x) => x.id !== id);
+            storageSet(STORAGE_KEYS.buyers, buyers);
+            showToast(`Deleted ${id}`, 'info');
+            renderBuyers();
+          });
+        });
+
+        refreshIcons();
+      }
+
+      function exportBuyersCSV() {
+        if (buyers.length === 0) {
+          showToast('No buyer requests to export', 'error');
+          return;
+        }
+        const headers = ['ID', 'Full Name', 'Phone', 'Details', 'Status', 'Submitted At'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = buyers.map((b) => [b.id, b.name, b.phone, b.details || '', b.status, b.submittedAt].map(csvEscape).join(','));
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadFile(`buyer-requests-${dateTag}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Exported buyer requests CSV');
+      }
+
+      document.getElementById('open-buyer-btn').addEventListener('click', () => {
+        document.getElementById('buyer-success-card').classList.add('hidden');
+        document.getElementById('buyer-form-card').classList.remove('hidden');
+        switchTab('buyer');
+      });
+
+      document.getElementById('back-to-form-from-buyer-btn').addEventListener('click', () => switchTab('form'));
+      document.getElementById('buyer-back-home-btn').addEventListener('click', () => {
+        document.getElementById('buyer-success-card').classList.add('hidden');
+        document.getElementById('buyer-form-card').classList.remove('hidden');
+        switchTab('form');
+      });
+
+      document.getElementById('export-buyers-csv-btn').addEventListener('click', exportBuyersCSV);
+
+      document.getElementById('buyer-request-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('buyer-name');
+        const phoneEl = document.getElementById('buyer-phone');
+        const nameErr = document.getElementById('error-buyer-name');
+        const phoneErr = document.getElementById('error-buyer-phone');
+        nameErr.classList.add('hidden');
+        phoneErr.classList.add('hidden');
+
+        const name = nameEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const details = document.getElementById('buyer-details').value.trim();
+        let valid = true;
+
+        if (name.length < 2) {
+          nameErr.textContent = 'Please enter your full name (at least 2 characters).';
+          nameErr.classList.remove('hidden');
+          valid = false;
+        }
+        if (!/^[+\d\s().-]{7,20}$/.test(phone)) {
+          phoneErr.textContent = 'Please enter a valid contact phone number.';
+          phoneErr.classList.remove('hidden');
+          valid = false;
+        }
+        if (!valid) return;
+
+        const record = {
+          id: generateBuyerId(),
+          name,
+          phone,
+          details,
+          status: 'Pending',
+          submittedAt: new Date().toISOString()
+        };
+        buyers.unshift(record);
+        storageSet(STORAGE_KEYS.buyers, buyers);
+        updateStorageBadge();
+
+        document.getElementById('buyer-receipt-id').textContent = record.id;
+        document.getElementById('buyer-receipt-name').textContent = record.name;
+        document.getElementById('buyer-receipt-phone').textContent = record.phone;
+        document.getElementById('buyer-request-form').reset();
+        document.getElementById('buyer-form-card').classList.add('hidden');
+        document.getElementById('buyer-success-card').classList.remove('hidden');
+        showToast(`Buyer request sent (${record.id})`);
+        refreshIcons();
+      });
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Live amount controls
+      document.getElementById('amount-slider').addEventListener('input', (e) => {
+        updateAmountUI(e.target.value, 'slider');
+      });
+
+      document.getElementById('input-amount').addEventListener('input', (e) => {
+        updateAmountUI(e.target.value, 'input');
+      });
+
+      document.querySelectorAll('#amount-chips .amount-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          updateAmountUI(Number(chip.dataset.amount), 'chip');
+        });
+      });
+
+      document.getElementById('amount-minus-btn').addEventListener('click', () => {
+        const next = Math.max(MIN_AMOUNT, (Number(currentAmount) || DEFAULT_AMOUNT) - 100);
+        updateAmountUI(next, 'step');
+      });
+
+      document.getElementById('amount-plus-btn').addEventListener('click', () => {
+        const next = Math.min(MAX_AMOUNT, (Number(currentAmount) || 0) + 100);
+        updateAmountUI(next, 'step');
+      });
+
+      // Live preview text listeners
+      document.getElementById('input-name').addEventListener('input', () => {
+        setFieldError('name', '');
+        updateLivePreviewText();
+      });
+      document.getElementById('input-phone').addEventListener('input', () => setFieldError('phone', ''));
+      document.getElementById('input-deadline').addEventListener('input', () => {
+        setFieldError('deadline', '');
+        updateLivePreviewText();
+      });
+
+      document.getElementById('input-deadline-time').addEventListener('input', () => {
+        setFieldError('deadline-time', '');
+        updateLivePreviewText();
+      });
+
+      document.querySelectorAll('.time-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hrs = Number(btn.dataset.addHours) || 1;
+          const now = new Date();
+          const target = new Date(now.getTime() + hrs * 60 * 60 * 1000);
+          // Clamp to 23:59 if adding hours crosses midnight
+          if (target.getDate() !== now.getDate()) {
+            document.getElementById('input-deadline-time').value = '23:59';
+          } else {
+            document.getElementById('input-deadline-time').value =
+              `${String(target.getHours()).padStart(2, '0')}:${String(target.getMinutes()).padStart(2, '0')}`;
+          }
+          setFieldError('deadline-time', '');
+          updateLivePreviewText();
+        });
+      });
+
+      document.querySelectorAll('.deadline-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('input-deadline').value = getISODateOffset(Number(btn.dataset.days));
+          setFieldError('deadline', '');
+          updateLivePreviewText();
+          if (Number(btn.dataset.days) === 0) {
+            setTimeout(() => document.getElementById('input-deadline-time').focus(), 40);
+          }
+        });
+      });
+
+      document.getElementById('input-details').addEventListener('input', (e) => {
+        document.getElementById('char-count').textContent = `${e.target.value.length} / 1000`;
+      });
+
+      document.getElementById('reset-form-btn').addEventListener('click', resetFormFields);
+
+      document.getElementById('copy-receipt-id-btn').addEventListener('click', () => {
+        if (lastSubmittedId) copyText(lastSubmittedId, 'Reference ID copied');
+      });
+
+      document.getElementById('submit-another-btn').addEventListener('click', () => {
+        document.getElementById('success-card').classList.add('hidden');
+        document.getElementById('form-card').classList.remove('hidden');
+      });
+
+      // Admin login & exit
+      document.getElementById('open-admin-login-btn').addEventListener('click', () => {
+        if (isAdminAuthenticated) {
+          switchTab('responses');
+        } else {
+          switchTab('admin-login');
+        }
+      });
+
+      document.getElementById('back-to-form-from-login-btn').addEventListener('click', () => {
+        switchTab('form');
+      });
+
+      document.getElementById('exit-admin-btn').addEventListener('click', () => {
+        isAdminAuthenticated = false;
+        updateStorageBadge();
+        document.getElementById('success-card').classList.add('hidden');
+        document.getElementById('form-card').classList.remove('hidden');
+        switchTab('form');
+        showToast('Admin panel locked', 'info');
+      });
+
+      document.getElementById('toggle-password-visibility').addEventListener('click', () => {
+        const input = document.getElementById('admin-password-input');
+        const btn = document.getElementById('toggle-password-visibility');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      });
+
+      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('admin-password-input');
+        const errEl = document.getElementById('admin-login-error');
+        if (input.value === ADMIN_PASSWORD) {
+          isAdminAuthenticated = true;
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+          input.value = '';
+          updateStorageBadge();
+          switchTab('responses');
+          showToast('Admin panel unlocked');
+        } else {
+          errEl.textContent = 'Incorrect password. Please try again.';
+          errEl.classList.remove('hidden');
+          input.classList.add('border-rose-400');
+          input.classList.remove('border-slate-300');
+          input.focus();
+          input.select();
+        }
+      });
+
+      document.getElementById('admin-password-input').addEventListener('input', (e) => {
+        e.target.classList.remove('border-rose-400');
+        e.target.classList.add('border-slate-300');
+        document.getElementById('admin-login-error').classList.add('hidden');
+      });
+
+      // Responses toolbar
+      document.getElementById('search-input').addEventListener('input', renderResponses);
+      document.getElementById('filter-status').addEventListener('change', renderResponses);
+      document.getElementById('sort-select').addEventListener('change', renderResponses);
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+      document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+      document.getElementById('empty-go-form-btn').addEventListener('click', () => {
+        isAdminAuthenticated = false;
+        switchTab('form');
+      });
+      document.getElementById('load-samples-btn').addEventListener('click', loadSampleEntries);
+
+      // Clear all modal
+      document.getElementById('clear-all-btn').addEventListener('click', () => {
+        if (responses.length === 0) {
+          showToast('Storage is already empty', 'info');
+          return;
+        }
+        document.getElementById('confirm-count').textContent = responses.length;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      });
+      document.getElementById('cancel-clear-btn').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-clear-btn').addEventListener('click', () => {
+        responses = [];
+        storageSet(STORAGE_KEYS.responses, responses);
+        document.getElementById('confirm-modal').classList.add('hidden');
+        showToast('Cleared all stored requests', 'info');
+        renderResponses();
+      });
+
+      // Detail modal
+      document.getElementById('close-detail-modal').addEventListener('click', closeDetailModal);
+      document.getElementById('modal-done-btn').addEventListener('click', closeDetailModal);
+      document.getElementById('modal-delete-btn').addEventListener('click', () => {
+        if (activeModalId) deleteResponse(activeModalId);
+      });
+      document.getElementById('modal-copy-json-btn').addEventListener('click', () => {
+        const item = responses.find((x) => x.id === activeModalId);
+        if (item) copyText(JSON.stringify(item, null, 2), 'Request JSON copied');
+      });
+      document.getElementById('detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'detail-modal') closeDetailModal();
+      });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') document.getElementById('confirm-modal').classList.add('hidden');
+      });
+
+      // Settings listeners
+      document.getElementById('setting-title').addEventListener('input', (e) => {
+        settings.title = e.target.value || DEFAULT_SETTINGS.title;
+        saveSettings();
+      });
+      document.getElementById('setting-desc').addEventListener('input', (e) => {
+        settings.description = e.target.value;
+        saveSettings();
+      });
+      document.getElementById('reset-settings-btn').addEventListener('click', () => {
+        settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        saveSettings();
+        renderSettings();
+        showToast('Default header restored', 'info');
+      });
+
+      // Escape key closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          document.getElementById('confirm-modal').classList.add('hidden');
+        }
+      });
+
+      // Initialize
+      const deadlineInput = document.getElementById('input-deadline');
+      deadlineInput.min = getISODateOffset(0);
+      deadlineInput.value = getISODateOffset(1);
+      applySettingsToUI();
+      updateAmountUI(DEFAULT_AMOUNT);
+      updateLivePreviewText();
+      updateStorageBadge();
+      switchTab('form');
+    })();
+  </script>
+</body>
+</html>
